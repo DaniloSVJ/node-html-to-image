@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ganhos do Motorista — Mini Painel</title>
+    <style>
+      :root {
+        --bg: #0b0f14;
+        --card: #101620;
+        --muted: #7a8aa0;
+        --text: #e6f0ff;
+        --accent: #4da3ff;
+        --accent-2: #7bd389;
+        --ring: #1e293b;
+        --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      } /* —— Canvas 1/3 da página —— */
+      body {
+        margin: 0;
+        height: 100vh;
+        background: radial-gradient(
+          1200px 600px at 20% -10%,
+          #0e1624 0,
+          var(--bg) 55%
+        );
+        display: grid;
+        place-items: center;
+        color: var(--text);
+        font-family: system-ui, -apple-system, Segoe UI, Roboto, Inter, Arial,
+          sans-serif;
+        letter-spacing: 0.15px;
+      }
+
+      .panel {
+        width: 33vw;
+        height: 33vh;
+        min-width: 300px;
+        min-height: 260px;
+        max-width: 520px;
+        max-height: 420px;
+        background: linear-gradient(180deg, #111a27 0%, var(--card) 100%);
+        border: 1px solid #182130;
+        border-radius: 18px;
+        box-shadow: var(--shadow);
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        padding: 14px 16px 12px;
+        position: relative;
+        overflow: hidden;
+        isolation: isolate;
+      }
+
+      /* Brilho sutil no topo */
+      .panel::before {
+        content: "";
+        position: absolute;
+        inset: -20% -20% auto -20%;
+        height: 40%;
+        background: radial-gradient(
+          60% 60% at 30% 0%,
+          rgba(77, 163, 255, 0.2),
+          transparent 60%
+        );
+        pointer-events: none;
+        z-index: -1;
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #cfe1ff;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .badge {
+        font-size: 11px;
+        color: #0b141f;
+        background: linear-gradient(180deg, #82d89a, #56b976);
+        border: 1px solid #497a5a;
+        padding: 2px 8px;
+        border-radius: 999px;
+        letter-spacing: 0.3px;
+        text-transform: uppercase;
+      }
+
+      .totals {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+      }
+      .total {
+        font-size: clamp(20px, 3.4vw, 28px);
+        font-weight: 700;
+        line-height: 1.1;
+        letter-spacing: 0.2px;
+        background: linear-gradient(180deg, #e9f3ff 0%, #bcd7ff 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .sub {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      /* —— Gráfico —— */
+      .chart {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 10px;
+        align-items: end;
+        padding: 6px 2px 4px;
+        position: relative;
+      }
+
+      /* Linhas de referência */
+      .chart::before,
+      .chart::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(
+          90deg,
+          transparent 0%,
+          #233044 15%,
+          #233044 85%,
+          transparent 100%
+        );
+        opacity: 0.6;
+      }
+      .chart::before {
+        top: 25%;
+      }
+      .chart::after {
+        top: 60%;
+      }
+
+      .bar {
+        --h: 40%;
+        height: var(--h);
+        border-radius: 10px;
+        background: linear-gradient(
+          180deg,
+          rgba(77, 163, 255, 0.95) 0%,
+          rgba(77, 163, 255, 0.45) 100%
+        );
+        border: 1px solid rgba(120, 180, 255, 0.35);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15),
+          0 6px 18px rgba(77, 163, 255, 0.2);
+        position: relative;
+      }
+
+      .bar .value {
+        position: absolute;
+        bottom: calc(100% + 6px);
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 11px;
+        color: #d7e7ff;
+        background: rgba(11, 20, 31, 0.65);
+        border: 1px solid #1b2a3e;
+        padding: 2px 6px;
+        border-radius: 6px;
+        white-space: nowrap;
+      }
+
+      .tick {
+        text-align: center;
+        margin-top: 6px;
+        font-size: 11px;
+        color: var(--muted);
+      }
+
+      /* Melhor dia em verde */
+      .bar.best {
+        background: linear-gradient(
+          180deg,
+          rgba(123, 211, 137, 1) 0%,
+          rgba(123, 211, 137, 0.45) 100%
+        );
+        border-color: rgba(123, 211, 137, 0.5);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18),
+          0 6px 18px rgba(123, 211, 137, 0.24);
+      }
+
+      /* Rodapé */
+      footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        color: var(--muted);
+        font-size: 12px;
+        border-top: 1px solid #172234;
+        padding-top: 8px;
+        margin-top: 6px;
+      }
+      .pill {
+        padding: 4px 8px;
+        border-radius: 999px;
+        border: 1px solid #213049;
+      }
+
+      /* Acessibilidade mínima */
+      @media (prefers-reduced-motion: no-preference) {
+        .bar {
+          transition: height 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .bar:hover {
+          filter: saturate(1.15) brightness(1.05);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <section
+      class="panel"
+      role="group"
+      aria-label="Ganhos semanais do motorista"
+    >
+      <header>
+        <div class="title">
+          Ganhos semanais <span class="badge">simulado</span>
+        </div>
+        <div class="totals" aria-live="polite">
+          <div class="total" title="Total da semana">R$ 1.257,00</div>
+          <div class="sub">7 viagens/dia • 26h</div>
+        </div>
+      </header>
+      <!-- Gráfico de barras puro CSS (sem JS) -->
+      <div class="chart" aria-hidden="false">
+        <!-- Seg → R$210 -->
+        <div>
+          <div class="bar" style="--h: 48%">
+            <span class="value">R$ 210</span>
+          </div>
+          <div class="tick">SEG</div>
+        </div>
+
+        <!-- Ter → R$165 -->
+        <div>
+          <div class="bar" style="--h: 38%">
+            <span class="value">R$ 165</span>
+          </div>
+          <div class="tick">TER</div>
+        </div>
+
+        <!-- Qua → R$175 -->
+        <div>
+          <div class="bar" style="--h: 40%">
+            <span class="value">R$ 175</span>
+          </div>
+          <div class="tick">QUA</div>
+        </div>
+
+        <!-- Qui → R$190 -->
+        <div>
+          <div class="bar" style="--h: 44%">
+            <span class="value">R$ 190</span>
+          </div>
+          <div class="tick">QUI</div>
+        </div>
+
+        <!-- Sex → R$230 (melhor) -->
+        <div>
+          <div class="bar best" style="--h: 52%">
+            <span class="value">R$ 230</span>
+          </div>
+          <div class="tick">SEX</div>
+        </div>
+
+        <!-- Sáb → R$185 -->
+        <div>
+          <div class="bar" style="--h: 43%">
+            <span class="value">R$ 185</span>
+          </div>
+          <div class="tick">SÁB</div>
+        </div>
+
+        <!-- Dom → R$102 -->
+        <div>
+          <div class="bar" style="--h: 24%">
+            <span class="value">R$ 102</span>
+          </div>
+          <div class="tick">DOM</div>
+        </div>
+      </div>
+
+      <footer>
+        <span class="pill">Semana 16–22 set</span>
+        <span>Tarifa média: R$ 2,55/km</span>
+      </footer>
+    </section>
+  </body>
+</html>
